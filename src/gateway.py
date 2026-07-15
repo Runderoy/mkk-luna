@@ -2,7 +2,7 @@ import asyncio
 import random
 from typing import Protocol
 
-from schemas import PaymentDTO
+from src.schemas import PaymentDTO
 
 
 class PaymentGateway(Protocol):
