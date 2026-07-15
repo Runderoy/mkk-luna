@@ -29,7 +29,7 @@ class PaymentModel(Base):
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     @classmethod
-    def create(cls, payment: PaymentInDTO, idempotency_key: uuid.UUID) -> Self:
+    def factory(cls, payment: PaymentInDTO, idempotency_key: uuid.UUID) -> Self:
         return cls(
             id=uuid.uuid4(),
             amount=payment.amount,

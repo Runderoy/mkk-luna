@@ -34,7 +34,7 @@ class PaymentService:
             ).scalar_one_or_none()
             if existing_payment is not None:
                 raise PaymentAlreadyExistsError
-            instance = PaymentModel.create(payment, idempotency_key)
+            instance = PaymentModel.factory(payment, idempotency_key)
             session.add(instance)
             new_payment = instance.to_dto()
             await session.commit()
