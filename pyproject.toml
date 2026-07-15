@@ -6,6 +6,7 @@ dependencies = [
     "asyncpg>=0.31.0",
     "fastapi>=0.139.0",
     "faststream[rabbit]>=0.7.2",
+    "pydantic-settings>=2.14.2",
     "sqlalchemy[asyncio]>=2.0.51",
     "uvicorn>=0.51.0",
 ]
