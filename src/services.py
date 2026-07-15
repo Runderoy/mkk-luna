@@ -31,7 +31,7 @@ class PaymentService:
             )
             return payment
 
-    async def add_payment(self, payment: PaymentInDTO) -> PaymentDTO:
+    async def add_payment(self, payment: PaymentInDTO, idempotency_key: UUID) -> PaymentDTO:
         async with self.session_factory() as session:
             instance = PaymentModel(
                 id=uuid4(),
@@ -40,7 +40,7 @@ class PaymentService:
                 description=payment.description,
                 meta=payment.meta,
                 status=PaymentStatus.PENDING,
-                idempotency_key=uuid4(),
+                idempotency_key=idempotency_key,
                 webhook=payment.webhook,
                 created_at=datetime.now(UTC),
                 processed_at=None,

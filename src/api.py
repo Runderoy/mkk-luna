@@ -1,6 +1,7 @@
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, Header, HTTPException
 from starlette.responses import JSONResponse
 from starlette.status import HTTP_404_NOT_FOUND
 
@@ -23,8 +24,12 @@ async def get_payment(payment_id: UUID) -> PaymentDTO:
 
 
 @api.post('/payments')
-async def add_payment(payment: PaymentInDTO) -> JSONResponse:
-    new_payment = await payment_service.add_payment(payment)
+async def add_payment(
+    payment: PaymentInDTO, idempotency_key: Annotated[UUID, Header(alias='X-Idempotency-Key')]
+) -> JSONResponse:
+    new_payment = await payment_service.add_payment(
+        payment=payment, idempotency_key=idempotency_key
+    )
     return JSONResponse(
         content={
             'payment_id': str(new_payment.id),
