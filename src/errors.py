@@ -9,3 +9,8 @@ class PaymentNotFoundError(Exception):
 class PaymentAlreadyExistsError(Exception):
     def __init__(self):
         super().__init__('Платёж уже существует.')
+
+
+class PaymentProcessingError(Exception):
+    def __init__(self, payment_id: UUID):
+        super().__init__(f'Ошибка обработки платежа {payment_id}.')
