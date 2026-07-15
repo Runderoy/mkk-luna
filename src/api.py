@@ -3,9 +3,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, FastAPI, Header, HTTPException
 from starlette.responses import JSONResponse
-from starlette.status import HTTP_404_NOT_FOUND
+from starlette.status import HTTP_404_NOT_FOUND, HTTP_409_CONFLICT
 
-from src.errors import PaymentNotFoundError
+from src.errors import PaymentAlreadyExistsError, PaymentNotFoundError
 from src.schemas import PaymentDTO, PaymentInDTO
 from src.services import payment_service
 
@@ -27,14 +27,17 @@ async def get_payment(payment_id: UUID) -> PaymentDTO:
 async def add_payment(
     payment: PaymentInDTO, idempotency_key: Annotated[UUID, Header(alias='X-Idempotency-Key')]
 ) -> JSONResponse:
-    new_payment = await payment_service.add_payment(
-        payment=payment, idempotency_key=idempotency_key
-    )
-    return JSONResponse(
-        content={
-            'payment_id': str(new_payment.id),
-            'status': new_payment.status,
-            'created_at': str(new_payment.created_at),
-        },
-        status_code=202,
-    )
+    try:
+        new_payment = await payment_service.add_payment(
+            payment=payment, idempotency_key=idempotency_key
+        )
+        return JSONResponse(
+            content={
+                'payment_id': str(new_payment.id),
+                'status': new_payment.status,
+                'created_at': str(new_payment.created_at),
+            },
+            status_code=202,
+        )
+    except PaymentAlreadyExistsError as e:
+        raise HTTPException(status_code=HTTP_409_CONFLICT, detail=str(e)) from e

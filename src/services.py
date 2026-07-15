@@ -1,8 +1,10 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+from sqlalchemy import select
+
 from src.db import session_factory
-from src.errors import PaymentNotFoundError
+from src.errors import PaymentAlreadyExistsError, PaymentNotFoundError
 from src.models import PaymentModel
 from src.schemas import PaymentDTO, PaymentInDTO
 from src.types import PaymentStatus
@@ -33,6 +35,13 @@ class PaymentService:
 
     async def add_payment(self, payment: PaymentInDTO, idempotency_key: UUID) -> PaymentDTO:
         async with self.session_factory() as session:
+            existing_payment = (
+                await session.execute(
+                    select(PaymentModel.id).where(PaymentModel.idempotency_key == idempotency_key)
+                )
+            ).scalar_one_or_none()
+            if existing_payment is not None:
+                raise PaymentAlreadyExistsError
             instance = PaymentModel(
                 id=uuid4(),
                 amount=payment.amount,
