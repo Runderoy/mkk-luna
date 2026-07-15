@@ -8,8 +8,7 @@ from src.db import session_factory
 from src.errors import PaymentAlreadyExistsError, PaymentNotFoundError, PaymentProcessingError
 from src.gateway import DummyPaymentGateway, PaymentGateway
 from src.models import PaymentModel
-from src.schemas import PaymentDTO, PaymentInDTO
-from src.types import PaymentStatus
+from src.schemas import PaymentDTO, PaymentInDTO, PaymentStatus
 
 
 class PaymentService:

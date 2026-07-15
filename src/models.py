@@ -8,8 +8,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.db import Base
-from src.schemas import PaymentDTO, PaymentInDTO
-from src.types import Currency, PaymentStatus
+from src.schemas import Currency, PaymentDTO, PaymentInDTO, PaymentStatus
 
 
 class PaymentModel(Base):

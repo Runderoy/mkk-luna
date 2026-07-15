@@ -1,11 +1,22 @@
 from datetime import datetime
 from decimal import Decimal
+from enum import StrEnum
 from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel
 
-from src.types import Currency, PaymentStatus
+
+class Currency(StrEnum):
+    RUB = 'RUB'
+    USD = 'USD'
+    EUR = 'EUR'
+
+
+class PaymentStatus(StrEnum):
+    PENDING = 'PENDING'
+    SUCCEEDED = 'SUCCEEDED'
+    FAILED = 'FAILED'
 
 
 class PaymentInDTO(BaseModel):
