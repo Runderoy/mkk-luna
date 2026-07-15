@@ -26,7 +26,7 @@ services:
 
   rabbitmq:
     restart: unless-stopped
-    image: rabbitmq:3.13-alpine
+    image: rabbitmq:4-alpine
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     environment:
