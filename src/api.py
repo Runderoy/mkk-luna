@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, FastAPI, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from starlette.responses import JSONResponse
 from starlette.status import HTTP_404_NOT_FOUND, HTTP_409_CONFLICT
 
@@ -10,9 +10,6 @@ from src.schemas import PaymentDTO, PaymentInDTO
 from src.services import payment_service
 
 api = APIRouter(prefix='/api/v1')
-
-app = FastAPI()
-app.include_router(api)
 
 
 @api.get('/payments/{payment_id}')

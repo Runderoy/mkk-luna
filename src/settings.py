@@ -1,4 +1,4 @@
-from pydantic import BaseModel, PostgresDsn
+from pydantic import AmqpDsn, BaseModel, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,8 +16,20 @@ class PostgresSettings(BaseModel):
         )
 
 
+class RabbitMQSettings(BaseSettings):
+    USER: str
+    PASSWORD: str
+    HOST: str
+    PORT: str
+
+    @property
+    def dsn(self) -> AmqpDsn:
+        return AmqpDsn(f'amqp://{self.USER}:{self.PASSWORD}@{self.HOST}:{self.PORT}/')
+
+
 class Settings(BaseSettings):
     postgres: PostgresSettings
+    rabbitmq: RabbitMQSettings
 
     model_config = SettingsConfigDict(
         env_nested_delimiter='_',

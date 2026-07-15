@@ -24,7 +24,17 @@ services:
       POSTGRES_HOST: ${POSTGRES_HOST}
       POSTGRES_PORT: ${POSTGRES_PORT}
 
+  rabbitmq:
+    restart: unless-stopped
+    image: rabbitmq:3.13-alpine
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
 
 volumes:
   pg_data:
     name: mkk_luna_pg_data
+  rabbitmq_data:
+    name: mkk_luna_rabbitmq_data
