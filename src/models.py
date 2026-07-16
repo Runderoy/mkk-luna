@@ -1,6 +1,7 @@
 import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
+from enum import StrEnum
 from typing import Any, Self
 
 from sqlalchemy import UUID, DateTime, Enum, Float, String
@@ -54,4 +55,33 @@ class PaymentModel(Base):
             webhook=self.webhook,
             created_at=self.created_at,
             processed_at=self.processed_at,
+        )
+
+
+class OutboxStatus(StrEnum):
+    PENDING = 'PENDING'
+    SENT = 'SENT'
+
+
+class OutboxModel(Base):
+    __tablename__ = 'outbox'
+
+    message_id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    queue: Mapped[str] = mapped_column(String, nullable=False)
+    headers: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    body: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    status: Mapped[OutboxStatus] = mapped_column(Enum(OutboxStatus), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @classmethod
+    def factory(cls, queue: str, headers: dict[str, Any], body: Any) -> Self:
+        return cls(
+            message_id=uuid.uuid4(),
+            queue=queue,
+            headers=headers,
+            body=body,
+            status=OutboxStatus.PENDING,
+            created_at=datetime.now(UTC),
+            published_at=None,
         )
