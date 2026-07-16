@@ -4,7 +4,7 @@ from uuid import UUID
 from faststream.rabbit import RabbitRouter
 
 from src.broker import broker
-from src.errors import PaymentNotFoundError, PaymentProcessingError
+from src.errors import PaymentNotFoundError, PaymentProcessingError, PaymentWebhookSendingError
 from src.services import payment_service
 
 PAYMENT_PROCESSING_ATTEMPTS = 3
@@ -20,7 +20,7 @@ async def process_payment(payment_id: UUID) -> None:
             await payment_service.process_payment(payment_id)
         except PaymentNotFoundError:
             return
-        except PaymentProcessingError:
+        except PaymentProcessingError, PaymentWebhookSendingError:
             await asyncio.sleep(PAYMENT_PROCESSING_RETRY_DELAY * (attempt**2))
     else:
         await broker.publish(str(payment_id), 'payments.dlq')

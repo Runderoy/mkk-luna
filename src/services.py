@@ -4,16 +4,23 @@ from uuid import UUID
 from sqlalchemy import select
 
 from src.db import session_factory
-from src.errors import PaymentAlreadyExistsError, PaymentNotFoundError, PaymentProcessingError
+from src.errors import (
+    PaymentAlreadyExistsError,
+    PaymentNotFoundError,
+    PaymentProcessingError,
+    PaymentWebhookSendingError,
+)
 from src.gateway import DummyPaymentGateway, PaymentGateway
+from src.http import DummyHTTPClient, HTTPClient, Request
 from src.models import OutboxModel, PaymentModel
 from src.schemas import PaymentDTO, PaymentInDTO, PaymentStatus
 
 
 class PaymentService:
-    def __init__(self, payment_gateway: PaymentGateway):
+    def __init__(self, payment_gateway: PaymentGateway, http_client: HTTPClient):
         self.session_factory = session_factory
         self.payment_gateway = payment_gateway
+        self.http_client = http_client
 
     async def get_payment(self, payment_id: UUID) -> PaymentDTO:
         async with self.session_factory() as session:
@@ -52,7 +59,25 @@ class PaymentService:
             instance.status = PaymentStatus.SUCCEEDED
             instance.processed_at = datetime.now(UTC)
             await session.commit()
-        # TODO: send webhook
+        response = await self.http_client.request(
+            Request(
+                url=payment.webhook,
+                method='POST',
+                headers={},
+                body={
+                    'event': 'payment.processed',
+                    'payment_id': payment.id,
+                    'amount': payment.amount,
+                    'currency': payment.currency,
+                    'processed_at': payment.processed_at,
+                },
+                params={},
+            )
+        )
+        if response.status < 400:
+            raise PaymentWebhookSendingError(payment_id=payment.id, webhook=payment.webhook)
 
 
-payment_service = PaymentService(payment_gateway=DummyPaymentGateway())
+payment_service = PaymentService(
+    payment_gateway=DummyPaymentGateway(), http_client=DummyHTTPClient()
+)
