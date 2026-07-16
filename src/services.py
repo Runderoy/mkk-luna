@@ -3,18 +3,16 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from src.broker import broker
 from src.db import session_factory
 from src.errors import PaymentAlreadyExistsError, PaymentNotFoundError, PaymentProcessingError
 from src.gateway import DummyPaymentGateway, PaymentGateway
-from src.models import PaymentModel
+from src.models import OutboxModel, PaymentModel
 from src.schemas import PaymentDTO, PaymentInDTO, PaymentStatus
 
 
 class PaymentService:
     def __init__(self, payment_gateway: PaymentGateway):
         self.session_factory = session_factory
-        self.broker = broker
         self.payment_gateway = payment_gateway
 
     async def get_payment(self, payment_id: UUID) -> PaymentDTO:
@@ -36,8 +34,10 @@ class PaymentService:
             instance = PaymentModel.factory(payment, idempotency_key)
             session.add(instance)
             new_payment = instance.to_dto()
+            session.add(
+                OutboxModel.factory(queue='payments.new', headers={}, body=str(new_payment.id))
+            )
             await session.commit()
-        await self.broker.publish(str(new_payment.id), 'payments.new')
         return new_payment
 
     async def process_payment(self, payment_id: UUID) -> None:
