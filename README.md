@@ -8,6 +8,12 @@ mv .env.tpl .env
 docker compose up -d
 ```
 
+## Демонстрация работы
+
+```sh
+uv run --with=requests python scripts/send_from_dataset.py
+```
+
 # Примечания
 
 1. ИИ использовал только для генерации датасета - `scripts/dataset.json`.
